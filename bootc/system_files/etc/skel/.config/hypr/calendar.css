@@ -1,0 +1,58 @@
+/* Completely reset background elements of the YAD dialog wrapper */
+#yad-dialog-window,
+#yad-dialog-window *,
+.yad-calendar,
+GtkCalendar,
+calendar {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Master frosted window frame with sapphire blue accents */
+#yad-dialog-window {
+    background-color: rgba(17, 17, 27, 0.88) !important; /* Frosted glass */
+    border: 1px solid rgba(137, 180, 250, 0.45) !important; /* Sapphire Blue Border */
+    border-radius: 12px !important;
+    padding: 8px !important;
+}
+
+/* Base calendar font, spacing, and sizing */
+GtkCalendar,
+calendar {
+    color: #cdd6f4 !important;
+    font-family: "JetBrains Mono Nerd Font", monospace !important;
+    font-size: 13px !important;
+}
+
+/* Month and Year Header styling */
+GtkCalendar.header {
+    color: #89b4fa !important;
+    font-weight: bold !important;
+}
+
+/* Next and Prev navigation buttons */
+GtkCalendar.button {
+    color: #cdd6f4 !important;
+}
+
+GtkCalendar.button:hover {
+    color: #89b4fa !important;
+}
+
+/* Selected Date cell */
+GtkCalendar:selected {
+    background-color: #89b4fa !important;
+    color: #11111b !important;
+    border-radius: 6px !important;
+}
+
+/* Highlighted dates (today's active day marker) */
+GtkCalendar.highlight {
+    background-color: rgba(137, 180, 250, 0.2) !important;
+    color: #89b4fa !important;
+    font-weight: bold !important;
+    border-radius: 6px !important;
+}

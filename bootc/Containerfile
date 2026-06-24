@@ -1,0 +1,118 @@
+# Stage 1: Build Rust tools from source
+FROM ghcr.io/ublue-os/bazzite:stable AS builder
+
+RUN dnf5 install -y --setopt=install_weak_deps=False \
+    cargo rustc git-core gcc \
+    gtk3-devel gtk4-devel gtk4-layer-shell-devel libadwaita-devel \
+    pango-devel cairo-devel glib2-devel \
+    lz4-devel libzstd-devel xz-devel wayland-protocols-devel libinput-devel \
+    poppler-glib-devel protobuf-compiler \
+    && dnf5 clean all
+
+ENV CARGO_HOME=/tmp/.cargo
+WORKDIR /tmp/build
+
+RUN echo ":: Building awww v0.12.1" && \
+    mkdir awww && cd awww && \
+    curl -sL https://codeberg.org/LGFae/awww/archive/v0.12.1.tar.gz | tar xz --strip-components=1 && \
+    cargo build --release && \
+    cp target/release/awww /usr/bin/ && \
+    cp target/release/awww-daemon /usr/bin/ && \
+    cd /tmp/build && rm -rf awww
+
+RUN echo ":: Building swayosd v0.3.1" && \
+    mkdir swayosd && cd swayosd && \
+    curl -sL https://github.com/ErikReider/SwayOSD/archive/refs/tags/v0.3.1.tar.gz | tar xz --strip-components=1 && \
+    cargo build --release && \
+    cp target/release/swayosd-server /usr/bin/ && \
+    cp target/release/swayosd-client /usr/bin/ && \
+    cd /tmp/build && rm -rf swayosd
+
+RUN echo ":: Building walker v2.16.2" && \
+    mkdir walker && cd walker && \
+    curl -sL https://github.com/abenz1267/walker/archive/refs/tags/v2.16.2.tar.gz | tar xz --strip-components=1 && \
+    cargo build --release && \
+    cp target/release/walker /usr/bin/ && \
+    cd /tmp/build && rm -rf walker
+
+RUN echo ":: Building wl-clip-persist v0.5.0" && \
+    mkdir wl-clip-persist && cd wl-clip-persist && \
+    curl -sL https://github.com/Linus789/wl-clip-persist/archive/refs/tags/v0.5.0.tar.gz | tar xz --strip-components=1 && \
+    cargo build --release && \
+    cp target/release/wl-clip-persist /usr/bin/ && \
+    cd /tmp/build && rm -rf wl-clip-persist
+
+RUN rm -rf /tmp/.cargo/registry && \
+    test -f /usr/bin/awww && \
+    test -f /usr/bin/awww-daemon && \
+    test -f /usr/bin/swayosd-server && \
+    test -f /usr/bin/swayosd-client && \
+    test -f /usr/bin/walker && \
+    test -f /usr/bin/wl-clip-persist && \
+    /usr/bin/wl-clip-persist --version && \
+    echo "All builder binaries verified"
+
+# Stage 2: Bazzite + Hyprland + rice
+FROM ghcr.io/ublue-os/bazzite:stable
+
+# Best-effort remove KDE desktop — non-fatal
+RUN dnf5 remove -y \
+    plasma-desktop plasma-workspace kwin* \
+    plasma-login-manager konsole dolphin kate \
+    katomic kdebugsettings khelpcenter kmag \
+    kmousetool plasma-discover plasma-systemmonitor \
+    plasma-nm kscreen krdp krfb kwalletmanager \
+    elisa korganizer kcalc kcharselect kcolorchooser \
+    ktimer krdc kfind kwrite kontact \
+    2>/dev/null; dnf5 clean all
+
+# AshBuk/Hyprland-Fedora — vendored Hyprland 0.55.4, no dep conflicts
+RUN curl -sL -o /etc/yum.repos.d/ashbuk-hyprland-fedora.repo \
+    https://copr.fedorainfracloud.org/coprs/ashbuk/Hyprland-Fedora/repo/fedora-44/ashbuk-Hyprland-Fedora-fedora-44.repo
+
+# sdegler/hyprland — for hyprpaper (ashbuk doesn't build it)
+RUN curl -sL -o /etc/yum.repos.d/sdegler-hyprland.repo \
+    https://copr.fedorainfracloud.org/coprs/sdegler/hyprland/repo/fedora-44/sdegler-hyprland-fedora-44.repo
+
+# Install Hyprland, ly, and ecosystem
+RUN dnf5 install -y --setopt=install_weak_deps=False \
+    hyprland hyprlock hypridle xdg-desktop-portal-hyprland \
+    hyprpaper \
+    waybar mako wlogout cliphist matugen polkit-kde \
+    fish btop eza fd-find ripgrep fzf tmux bat ranger \
+    ly unzip curl \
+    && dnf5 clean all
+
+# ly setup (template service: ly@tty2)
+RUN systemctl enable ly@tty2.service && \
+    (systemctl disable plasmalogin.service 2>/dev/null || true) && \
+    (systemctl disable sddm.service 2>/dev/null || true) && \
+    systemctl disable getty@tty2.service 2>/dev/null; \
+    systemctl mask autovt@tty2.service 2>/dev/null || true
+
+# Hyprland session file for ly
+RUN mkdir -p /usr/share/wayland-sessions && \
+    printf '[Desktop Entry]\nType=Application\nName=Hyprland\nComment=Hyprland Wayland compositor\nExec=Hyprland\n' \
+    > /usr/share/wayland-sessions/hyprland.desktop
+
+# Meslo Nerd Font
+RUN curl -L "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Meslo.zip" -o /tmp/Meslo.zip && \
+    mkdir -p /usr/share/fonts/meslo-nerd-font && \
+    unzip -o /tmp/Meslo.zip -d /usr/share/fonts/meslo-nerd-font && \
+    rm /tmp/Meslo.zip && \
+    fc-cache -f /usr/share/fonts/meslo-nerd-font
+
+# hyprshot
+RUN git clone --depth 1 https://github.com/Gustash/hyprshot /tmp/hyprshot && \
+    cp /tmp/hyprshot/hyprshot /usr/bin/ && \
+    rm -rf /tmp/hyprshot
+
+# Built Rust binaries
+COPY --from=builder /usr/bin/awww /usr/bin/awww-daemon /usr/bin/swayosd-server /usr/bin/swayosd-client /usr/bin/walker /usr/bin/wl-clip-persist /usr/bin/
+
+# Dotfiles
+COPY system_files/ /
+
+# Fish as default
+RUN echo '/usr/bin/fish' | tee -a /etc/shells && \
+    echo "build complete"

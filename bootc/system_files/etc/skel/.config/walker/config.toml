@@ -1,0 +1,10 @@
+theme = "frosted"
+close_when_open = true
+click_to_close = true
+force_keyboard_focus = true
+
+[shell]
+anchor_top = false
+anchor_bottom = true
+anchor_left = true
+anchor_right = true
