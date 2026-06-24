@@ -1,0 +1,13 @@
+@define-color accent rgb(136, 209, 236);
+@define-color background rgb(15, 20, 22);
+@define-color surface rgb(15, 20, 22);
+@define-color text rgb(222, 227, 230);
+@define-color error rgb(255, 180, 171);
+@define-color border rgb(64, 72, 76);
+@define-color muted rgb(191, 200, 204);
+/* Glass UI variants (pre-multiplied for GTK3) */
+@define-color bg-glass rgba(15, 20, 22, 0.75);
+@define-color accent-glass rgba(136, 209, 236, 0.15);
+@define-color border-glass rgba(136, 209, 236, 0.30);
+@define-color error-glass rgba(255, 180, 171, 0.12);
+@define-color error-hover rgba(255, 180, 171, 0.25);

@@ -1,0 +1,82 @@
+@import "colors.css";
+
+window#waybar {
+    background: transparent;
+    background-color: transparent;
+    border: none;
+    color: @text;
+}
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "MesloLGM Nerd Font", "Helvetica", sans-serif;
+    font-size: 13px;
+    min-height: 0;
+}
+
+#workspaces {
+    background-color: @bg-glass;
+    border: 1px solid @border-glass;
+    border-radius: 12px;
+    margin: 6px 0 6px 10px;
+    padding: 3px 6px;
+}
+
+#workspaces button {
+    color: @muted;
+    padding: 0 10px;
+    border-radius: 8px;
+}
+
+#workspaces button.active {
+    color: @accent;
+    background: @accent-glass;
+    font-weight: bold;
+}
+
+#workspaces button:hover {
+    color: @accent;
+    background: @accent-glass;
+}
+
+#clock {
+    background-color: @bg-glass;
+    border: 1px solid @border-glass;
+    border-radius: 12px;
+    color: @text;
+    font-weight: bold;
+    padding: 3px 18px;
+    margin: 6px 0;
+}
+
+#pulseaudio,
+#network,
+#cpu,
+#memory,
+#tray {
+    background-color: @bg-glass;
+    border: 1px solid @border-glass;
+    border-radius: 12px;
+    color: @accent;
+    padding: 3px 14px;
+    margin: 6px 4px;
+}
+
+#tray {
+    margin-right: 12px;
+}
+
+#custom-power {
+    background-color: @error-glass;
+    color: @error;
+    border: 1px solid @error-glass;
+    border-radius: 12px;
+    padding: 3px 18px;
+    margin: 6px 4px 6px 4px;
+    font-size: 14px;
+}
+
+#custom-power:hover {
+    background-color: @error-hover;
+}

@@ -1,0 +1,16 @@
+# Mako Notification Daemon Theme (Light Blue Aesthetic)
+background-color=#11111bdf
+text-color=#cdd6f4
+border-color=#89b4fa
+border-size=2
+border-radius=8
+font=JetBrains Mono Nerd Font 10
+width=350
+height=150
+margin=10
+padding=15
+default-timeout=5000
+
+[urgency=high]
+border-color=#f38ba8
+default-timeout=0

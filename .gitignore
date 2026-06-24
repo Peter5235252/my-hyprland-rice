@@ -1,0 +1,11 @@
+# Backup files
+*.bak
+*.avif
+
+# Rust
+wallpicker/target/
+wallpicker/Cargo.lock
+
+# OS artifacts
+.DS_Store
+Thumbs.db

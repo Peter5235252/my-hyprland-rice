@@ -1,0 +1,63 @@
+/* Reset and override all active GTK theme properties for gsimplecal */
+window#gsimplecal,
+window#gsimplecal *,
+.gsimplecal,
+GtkCalendar,
+calendar {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Master GtkCalendar frame styling with sapphire blue accent */
+window#gsimplecal {
+    background-color: rgba(17, 17, 27, 0.88) !important; /* Frosted glass */
+    border: 1px solid rgba(137, 180, 250, 0.45) !important; /* Sapphire Blue Border */
+    border-radius: 12px !important;
+    padding: 10px !important;
+}
+
+/* Base calendar font and color */
+GtkCalendar,
+calendar {
+    color: #cdd6f4 !important;
+    font-family: "JetBrains Mono Nerd Font", monospace !important;
+    font-size: 13px !important;
+}
+
+/* Selected Date highlighting */
+GtkCalendar:selected,
+calendar:selected {
+    background-color: #89b4fa !important;
+    color: #11111b !important;
+    border-radius: 6px !important;
+}
+
+/* Month and Year Header */
+GtkCalendar.header,
+calendar.header {
+    color: #89b4fa !important;
+    font-weight: bold !important;
+}
+
+/* Navigation button styling */
+GtkCalendar.button,
+calendar.button {
+    color: #cdd6f4 !important;
+}
+
+GtkCalendar.button:hover,
+calendar.button:hover {
+    color: #89b4fa !important;
+}
+
+/* Today's date circle or marker styling */
+GtkCalendar.highlight,
+calendar.highlight {
+    background-color: rgba(137, 180, 250, 0.2) !important;
+    color: #89b4fa !important;
+    font-weight: bold !important;
+    border-radius: 6px !important;
+}
