@@ -19,7 +19,11 @@
   },
   "pulseaudio": {
     "format": "󰕾 {volume}%",
-    "format-muted": "󰖁 Muted"
+    "format-muted": "󰖁 Muted",
+    "max-volume": 100,
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "/home/csemanpeter/.config/hypr/scripts/volume.sh up",
+    "on-scroll-down": "/home/csemanpeter/.config/hypr/scripts/volume.sh down"
   },
   "network": {
     "format-wifi": " {essid}",

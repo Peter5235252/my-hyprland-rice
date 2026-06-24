@@ -5,10 +5,22 @@
 local has_colors, matugen = pcall(require, "matugen-colors")
 local active_color = "rgb(89b4fa)"
 local inactive_color = "rgb(313244)"
+local glow_color = "rgba(136, 209, 236, 0.35)"
+local glow_inactive = "rgba(64, 72, 76, 0.20)"
+
+local function rgb_to_rgba(rgb_str, alpha)
+  local r, g, b = rgb_str:match("(%d+), (%d+), (%d+)")
+  if r then
+    return string.format("rgba(%d, %d, %d, %.2f)", r, g, b, alpha)
+  end
+  return nil
+end
 
 if has_colors and matugen then
   active_color = matugen.active_border
   inactive_color = matugen.inactive_border
+  glow_color = rgb_to_rgba(matugen.primary, 0.35) or glow_color
+  glow_inactive = rgb_to_rgba(matugen.surface_variant, 0.20) or glow_inactive
 end
 
 hl.config({
@@ -33,11 +45,19 @@ hl.config({
     shadow = {
       enabled = false
     },
-    
+
+    glow = {
+      enabled = true,
+      range = 8,
+      render_power = 2,
+      color = glow_color,
+      color_inactive = glow_inactive,
+    },
+
     blur = {
       enabled = true,
       size = 8,
-      passes = 3,
+      passes = 2,
       new_optimizations = true,
     }
   },
@@ -56,7 +76,7 @@ hl.config({
 hl.layer_rule({
   match = { namespace = "mako" },
   blur = true,
-  ignore_alpha = 0.1
+  ignore_alpha = 0.05
 })
 
 hl.layer_rule({

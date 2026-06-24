@@ -4,9 +4,9 @@
 
 local mainMod = "SUPER"
 
--- Applications - Default terminal switched to Alacritty
-local terminal = "alacritty"
-local filemanager = "alacritty -e yazi"
+-- Applications - Default terminal
+local terminal = "kitty"
+local filemanager = "kitty -e yazi"
 local clipboardMenu = "cliphist list | walker --dmenu | cliphist decode | wl-copy"
 
 -- Input Device settings - Hungarian Layout preserved
@@ -27,19 +27,72 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("walker"))
 -- ALT+F4 toggles wlogout fullscreen power screen
 hl.bind("ALT + F4", hl.dsp.exec_cmd("pkill wlogout || wlogout -p layer-shell -b 3 -L 635 -R 635 -T 410 -B 410"))
 
--- Wallpaper picker (Super+B)
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("/home/csemanpeter/wallpicker/target/debug/wallpicker"))
+-- Volume control (Super+F9/F10) with mako progress bar
+hl.bind(mainMod .. " + F8", hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh down"))
+hl.bind(mainMod .. " + F9", hl.dsp.exec_cmd("~/.config/hypr/scripts/volume.sh up"))
 
--- Scroll through ALL workspaces on the current monitor with SUPER + ScrollWheel
--- r+1 and r-1 switches relative to current, including empty ones
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "r+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "r-1" }))
+-- Scrollwheel: switches workspaces (Dwindle) or focuses windows (Scrolling)
+hl.bind(mainMod .. " + mouse_down", function ()
+  local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+  if not workspace then return end
+  if workspace.tiled_layout == "scrolling" then
+    hl.dispatch(hl.dsp.layout("focus r"))
+  else
+    hl.dispatch(hl.dsp.focus({ workspace = "r+1" }))
+  end
+end)
+hl.bind(mainMod .. " + mouse_up", function ()
+  local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+  if not workspace then return end
+  if workspace.tiled_layout == "scrolling" then
+    hl.dispatch(hl.dsp.layout("focus l"))
+  else
+    hl.dispatch(hl.dsp.focus({ workspace = "r-1" }))
+  end
+end)
 
 -- Core Keybinds
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(filemanager))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+
+-- Window snapping (Super+Shift+Arrow) — move window in tiling layout
+hl.bind(mainMod .. " + SHIFT + left", function()
+  local w = hl.get_active_window()
+  if not w then return end
+  if w.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+  end
+  hl.dispatch(hl.dsp.window.move({ direction = "l" }))
+end)
+
+hl.bind(mainMod .. " + SHIFT + right", function()
+  local w = hl.get_active_window()
+  if not w then return end
+  if w.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+  end
+  hl.dispatch(hl.dsp.window.move({ direction = "r" }))
+end)
+
+hl.bind(mainMod .. " + SHIFT + up", function()
+  local w = hl.get_active_window()
+  if not w then return end
+  if w.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+  end
+  hl.dispatch(hl.dsp.window.move({ direction = "u" }))
+end)
+
+hl.bind(mainMod .. " + SHIFT + down", function()
+  local w = hl.get_active_window()
+  if not w then return end
+  if w.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+  end
+  hl.dispatch(hl.dsp.window.move({ direction = "d" }))
+end)
 
 -- Requested Window Modes
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
@@ -50,8 +103,20 @@ hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m window"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region"))
 
--- Clipboard Manager Picker integration with Walker
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(clipboardMenu))
+-- Toggle between Dwindle and Scrolling layout per-workspace
+hl.bind(mainMod .. " + SHIFT + V", function ()
+  local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+  if not workspace then return end
+
+  local next_layout = "dwindle"
+  if workspace.tiled_layout == "dwindle" then
+    next_layout = "scrolling"
+  end
+
+  local ws_id = workspace.special and tostring(workspace.name) or tostring(workspace.id)
+  hl.workspace_rule({ workspace = ws_id, layout = next_layout })
+  hl.exec_cmd("notify-send -t 3000 'Layout' 'Switched to " .. next_layout .. "'")
+end)
 
 -- Focus switches (Vim directionals)
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))

@@ -29,17 +29,26 @@ hl.on("hyprland.start", function ()
    hl.exec_cmd("sleep 0.5 && /usr/lib/xdg-desktop-portal-hyprland")
    hl.exec_cmd("sleep 1.0 && /usr/lib/xdg-desktop-portal")
 
-  -- Start Wallpaper and Screen idle Daemons
-  hl.exec_cmd("sleep 0.2 && hyprpaper")
+  -- Screen idle Daemon
   hl.exec_cmd("hypridle")
 
   -- Start Elephant and Walker in-session
   hl.exec_cmd("elephant")
   hl.exec_cmd("sleep 0.4 && walker --gapplication-service")
 
+  -- Wallpaper Daemon
+  hl.exec_cmd("awww-daemon")
+  hl.exec_cmd("sleep 0.3 && awww img /home/csemanpeter/.config/hypr/wallpaper.png")
+
+  -- On-Screen Display Daemon (volume, brightness, caps-lock)
+  hl.exec_cmd("swayosd-server")
+
   -- Core Desktop Rice Applications
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
+
+  -- Clipboard Persistence (keep clipboard alive after source app closes)
+  hl.exec_cmd("wl-clip-persist --clipboard both")
 
   -- Clipboard History Daemon
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
